@@ -1,0 +1,67 @@
+{
+  "shape": [
+    37,
+    512
+  ],
+  "row_rank": 37,
+  "check_weight": 32,
+  "column_weight": {
+    "1": 16,
+    "2": 320,
+    "3": 176
+  },
+  "x": [
+    0,
+    1,
+    32,
+    33
+  ],
+  "z": [
+    0,
+    2,
+    64,
+    66
+  ],
+  "intersection": [
+    0
+  ],
+  "column_pairs": 130816,
+  "distinct_pair_syndromes": 84137,
+  "weight_four_dependencies": 37644,
+  "h_row_major_sha256": "0426812c8229dd7dda8ec7a80ebf2e005d68cfc5e8a6b152eb6874cd858b1404",
+  "archive_sha256": "97cc48ff696db285c1c45733b3e5c97c2ba6e61555df1bdc75ecc272cfa8ff75",
+  "constructor_sha256": "2c74c2d0d7ce71e4dcc5e5dd398466166d713f59064989964f1d378656a007fa",
+  "inequalities": [
+    {
+      "d_at_least": 4,
+      "weight_at_most": 32,
+      "tested": 722722,
+      "rank_tuples_not_excluded": [
+        [
+          37,
+          37,
+          0,
+          0
+        ],
+        [
+          37,
+          37,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "d_at_least": 4,
+      "weight_at_most": 31,
+      "tested": 722722,
+      "rank_tuples_not_excluded": []
+    },
+    {
+      "d_at_least": 5,
+      "weight_at_most": 32,
+      "tested": 722722,
+      "rank_tuples_not_excluded": []
+    }
+  ]
+}

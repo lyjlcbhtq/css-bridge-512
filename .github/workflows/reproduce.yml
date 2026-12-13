@@ -1,0 +1,99 @@
+name: Reproduce and check Bridge 512
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    env:
+      KISSAT_REF: 8af8e56f174b778aef3aa45af9f739b2a5f492c2
+      DRAT_TRIM_REF: 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
+      UV_PYTHON: "3.12"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      QEC_BASE: 1bb55bfb58f953770019f626afde8ff22e33054a
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Reconstruct both matrices and validate the submitted witnesses
+        run: |
+          python3 -m venv "$RUNNER_TEMP/deps"
+          source "$RUNNER_TEMP/deps/bin/activate"
+          python -m pip install "uv==0.13.7" "numpy>=2,<3"
+          echo "$RUNNER_TEMP/deps/bin" >> "$GITHUB_PATH"
+          python family.py
+          python check_entry.py --self-test
+          python check_entry.py
+          node check_demo.mjs
+      - name: Rebuild the three-file change on its upstream base
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout --depth=1 https://github.com/unitaryfoundation/qldpc-challenge.git "$RUNNER_TEMP/board"
+          cd "$RUNNER_TEMP/board"
+          git sparse-checkout init --cone
+          git sparse-checkout set .agents .githooks .github certs cli codes decode fieldnotes notes repro research schema scripts site verify
+          git fetch --depth=1 --filter=blob:none origin "$QEC_BASE"
+          git checkout --detach "$QEC_BASE"
+          git config user.name lyjlcbhtq
+          git config user.email 271778195+lyjlcbhtq@users.noreply.github.com
+          git config core.hooksPath .githooks
+          uv sync --frozen --extra research
+          for f in codes/512-438-4.json certs/512-438-4.json notes/512-438-4.md; do
+            cp "$GITHUB_WORKSPACE/$f" "$f"
+            git add "$f"
+          done
+          git commit -m "Reproduce the binary CSS construction on 512 qubits"
+          git diff --stat "$QEC_BASE" HEAD
+          git diff --check "$QEC_BASE" HEAD
+          uv run --frozen python verify/check_certs.py
+      - name: Run the upstream submission preflight
+        run: |
+          cd "$RUNNER_TEMP/board"
+          BASE="$QEC_BASE" ./qldpc preflight --base-ref "$QEC_BASE" --body-file "$GITHUB_WORKSPACE/PR_BODY.md"
+      - name: Compile the proof tools pinned in the board's proof-replay workflow
+        run: |
+          set -euo pipefail
+          for project in kissat drat-trim; do
+            if [ "$project" = kissat ]; then
+              remote=https://github.com/arminbiere/kissat.git
+              ref="$KISSAT_REF"
+            else
+              remote=https://github.com/marijnheule/drat-trim.git
+              ref="$DRAT_TRIM_REF"
+            fi
+            dir="$RUNNER_TEMP/$project"
+            git init -q "$dir"
+            git -C "$dir" fetch --quiet --depth=1 "$remote" "$ref"
+            git -C "$dir" checkout --quiet --detach "$ref"
+            test "$(git -C "$dir" rev-parse HEAD)" = "$ref"
+          done
+          (cd "$RUNNER_TEMP/kissat" && ./configure >/dev/null && make -s -j2)
+          (cd "$RUNNER_TEMP/drat-trim" && make -s drat-trim)
+          mkdir "$RUNNER_TEMP/proof-bin"
+          install -m 755 "$RUNNER_TEMP/kissat/build/kissat" "$RUNNER_TEMP/proof-bin/kissat"
+          install -m 755 "$RUNNER_TEMP/drat-trim/drat-trim" "$RUNNER_TEMP/proof-bin/drat-trim"
+          echo "$RUNNER_TEMP/proof-bin" >> "$GITHUB_PATH"
+      - name: Independently solve and check both weight-three formulas
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/board"
+          uv run --frozen --extra certify python verify/sat_certify.py codes/512-438-4.json \
+            --tlim 300 --proof "$RUNNER_TEMP/certificate" --json > "$RUNNER_TEMP/result.json"
+          python - "$RUNNER_TEMP/result.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as f:
+              d = json.load(f)
+          print(json.dumps(d, indent=2))
+          assert d["d_exact"] and d["d"] == 4 and d["logical_classes"] == 438
+          assert d["verification"]["level"] == "proof_log"
+          assert all(d["sides"][s]["proof"]["proved"] for s in "XZ")
+          print("Both CNF refutations checked")
+          PY
+          echo "## Independent CNF replay" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/result.json" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

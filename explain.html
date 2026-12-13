@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>第 4 处翻转 · CSS [[512,438,4]]</title>
+<style>
+:root{--ink:#112e32;--muted:#466266;--paper:#f4f5ed;--teal:#006b61;--steel:#cbd3c9;--gold:#f5d178;--fire:#ae341f;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+header,main,footer{width:min(1136px,92%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding:21px 0 17px;font:600 13px/1.5 var(--mono);letter-spacing:.05em}
+.brand{display:flex;align-items:center;gap:12px}.logo{display:inline-block;background:var(--teal);width:23px;height:23px;clip-path:polygon(0 0,45% 0,45% 55%,100% 55%,100% 100%,55% 100%,55% 45%,0 45%)}
+p,h1,h2,h3{margin:0}h1{font-size:clamp(33px,4.1vw,54px);line-height:1.27;letter-spacing:-.04em;font-weight:760;text-wrap:balance}h2{font-size:23px;line-height:1.45;letter-spacing:-.02em}
+.lede{display:grid;grid-template-columns:1fr .83fr;align-items:end;gap:32px;margin:34px auto 27px}.intro{color:var(--muted);max-width:55ch}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.stat{border-top:3px solid var(--ink);padding:13px 0 0}.stat:first-child{border-color:var(--teal);color:var(--teal)}.stat strong{font:600 clamp(34px,4vw,52px)/1 var(--mono);letter-spacing:-.055em;display:block}.stat small{font-size:14px}
+.lab{display:grid;grid-template-columns:1fr 1.07fr;border:1px solid var(--steel);border-radius:17px;overflow:hidden}.controls,.signal{padding:clamp(19px,3vw,36px)}.controls{background:#fffef9}.signal{background:#112f34;color:white}
+.kicker{font:600 12px/1.7 var(--mono);letter-spacing:.14em;color:var(--teal);margin-bottom:8px}.signal .kicker{color:#9ccdc6}.copy{margin:10px 0 17px;color:var(--muted);font-size:15px}.scenarios{display:flex;flex-wrap:wrap;gap:7px}
+button{cursor:pointer;border:1px solid #a3b5af;background:transparent;color:inherit;border-radius:6px;min-height:40px;font-size:14px;font-family:inherit;padding:6px 12px;font-weight:550}
+button:hover{background-color:#edf3ec}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}:focus-visible{outline:3px solid #d07339;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.grid button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font:600 13px/1.4 var(--mono);min-height:120px;padding:10px 11px;transition:background-color .15s}
+.grid .pos{font-size:clamp(21px,2.3vw,31px);letter-spacing:-.06em}.grid span span{font-size:12px;font-weight:400}.grid .mark{font-size:12px}.grid .rows{font-size:12px;margin-top:7px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.toolbar>div{display:flex;gap:6px}.toolbar button:last-child{background:var(--ink);color:white;border-color:var(--ink)}#step{font-weight:650;font-variant-numeric:tabular-nums}.result{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+#count{font:600 58px/1 var(--mono);letter-spacing:-.06em;color:var(--gold)}.result h2{font-size:22px}.result p{font:14px/1.6 var(--mono);color:#b5d8d4}.lights{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.lights.b{grid-template-columns:repeat(7,1fr)}
+.cell{height:30px;background:#244349;color:#c5d8d5;display:grid;place-items:center;font:14px/1 var(--mono);border-radius:4px}.cell.even{color:white;background:#205554;box-shadow:inset 0 0 0 1px #8dbfb6}.cell.odd{background:var(--gold);color:#192f31;font-weight:800}
+.group{font:13px/1.4 var(--mono);margin:14px 0 7px;color:#b5d8d4}.detail{font-size:15px;margin-top:18px;line-height:1.58;color:#f1fcf8;min-height:48px;overflow-wrap:anywhere}
+.learn{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin:34px 0}.learn article{border-top:1px solid #abbbb4;padding-top:16px}.learn h3{font-size:18px;margin-bottom:8px}.learn p,footer{font-size:15px;color:var(--muted)}code{font-family:var(--mono);font-size:.97em;color:var(--teal)}
+footer{border-top:1px solid var(--steel);padding:20px 0 32px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 22px;font-size:13px}footer a{color:var(--teal);text-underline-offset:4px}
+@media(max-width:880px){.lede{grid-template-columns:1fr}.lab{grid-template-columns:1fr}.learn{gap:16px;grid-template-columns:1fr}.grid button{min-height:101px}.grid .pos{font-size:26px}.stats{gap:16px}.lights .cell{height:35px}header{font-size:11px}.brand{gap:7px}.logo{height:18px;width:18px}.detail{min-height:0}.learn{margin:25px 0}.lede{gap:21px;margin:24px 0}.intro{font-size:15px;margin-top:5px}}
+@media(max-width:480px){.grid{gap:5px}.grid button{padding:8px 6px}.stat small{font-size:13px}.grid .pos{font-size:22px}.controls,.signal{padding:19px 15px}.lights{gap:4px}.lights .cell{font-size:13px}.grid .rows{font-size:11px}.scenarios button,.toolbar button{padding:7px 9px}.scenarios{gap:5px}.kicker{font-size:11px}.stat{padding-top:8px}.lede h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.grid button{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><i class="logo" aria-hidden="true"></i> CSS / BRIDGE 512</div><div>lyjlcbhtq · 本地实验</div></header>
+<main>
+<section class="lede">
+ <div><h1>第四处翻转<br>为什么让警报消失？</h1><p class="intro">跟着四个位置试一次。每个检查只看自己覆盖的翻转次数是奇数还是偶数。</p></div>
+ <div class="stats"><div class="stat"><strong>512</strong><small>物理量子比特</small></div><div class="stat"><strong id="k">438</strong><small>逻辑量子比特</small></div><div class="stat"><strong>4</strong><small>码距 · 本地证明</small></div></div>
+</section>
+<section class="lab" aria-label="交互式错误检测">
+ <div class="controls">
+  <div class="kicker">01 / FLIPS</div><h2>选一组翻转</h2>
+  <p class="copy">点任一位置切换状态。绿色表示已翻转，底部列出它会触发的检查。位置从 0 开始编号。</p>
+  <div class="scenarios" id="choices"><button data-kind="x">X 见证</button><button data-kind="z">Z 见证</button><button data-kind="sample">随机四处</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="toolbar"><span id="step"></span><div><button id="reset">清空</button><button id="advance">翻转最后一处</button></div></div>
+ </div>
+ <div class="signal">
+  <div class="kicker">02 / SYNDROME</div>
+  <div class="result"><span id="count">0</span><div><h2 id="status">读取校验结果</h2><p id="side"></p></div></div>
+  <div class="group">A · 16 个分组检查</div><div class="lights" id="a"></div>
+  <div class="group">B · 21 个共享检查</div><div class="lights b" id="b"></div>
+  <p class="detail" role="status" aria-live="polite" id="detail"></p>
+ </div>
+</section>
+<section class="learn">
+ <article><h3>能纠正几处错误？</h3><p>任意一处都能纠正，任意一至三处都能检测。这个码的每一列都恰好属于一个 A 组，因此奇数列相加一定有警报。每一列也都不同，两列不能互相抵消。</p></article>
+ <article><h3>为什么选四个位置？</h3><p>两组见证都能让警报归零，而且恰好只在位置 0 相交。对应的 X 与 Z 操作反对易，因此它们都会改变逻辑信息。只看警报，无法分辨这两组操作与什么都没发生。</p></article>
+ <article><h3>438 是怎样算的？</h3><p>X、Z 两侧使用同一个二进制检查矩阵。页面从 512 列实时算得每侧的秩为 <strong id="rank">37</strong>，编码维数为 <code>512 − 2 × 37 = 438</code>。每行恰好覆盖 32 个位置。</p></article>
+</section>
+</main>
+<footer><span>用本地矩阵演示纯 X 或纯 Z 错误。赛事认证以主办方记录为准。</span><a href="notes/512-438-4.md">构造与参数上界推导</a><a href="construction.json">本机核验数据</a></footer>
+<script id="math">'use strict';
+const Bridge = (() => {
+  const fixed = Object.freeze({x:[0,1,32,33],z:[0,2,64,66]});
+  function support(index) {
+    if (!Number.isInteger(index) || index < 0 || index > 511) throw new RangeError("position");
+    const a = Math.trunc(index / 32), pos = index % 32;
+    const c = Math.trunc(a / 2), b = j => 16 + (j + 21) % 21;
+    if (!pos) return [a];
+    if (pos < 21) return [a,b(pos <= c ? pos - 1 : pos)];
+    if (pos === 21) return [a,b(c-1),b(c)];
+    if (pos === 22) return [a,b(c),b(c+1)];
+    return [a,b(c-pos+21),b(c+pos-21)];
+  }
+  const labels = ix => (ix < 16 ? "A" + ix : "B" + (ix - 16));
+  function observe(active) {
+    const counts = new Uint8Array(37);
+    for (const j of active) for (const row of support(j)) ++counts[row];
+    const lit = Array.from(counts, (c,i) => c % 2 ? i : -1).filter(i => i >= 0);
+    const covered = Array.from(counts).filter(c => c > 0).length;
+    return {counts,lit,covered};
+  }
+  function binaryRank() {
+    const basis = new Map();
+    for (let i=0; i<512; i++) {
+      let v = support(i).reduce((s,row) => s | (1n << BigInt(row)), 0n);
+      while (v) {
+        const pivot = v & -v;
+        if (!basis.has(pivot)) {basis.set(pivot,v); break;}
+        v ^= basis.get(pivot);
+      }
+    }
+    return basis.size;
+  }
+  return {fixed,support,labels,observe,binaryRank};
+})();</script>
+<script>
+const by=id=>document.getElementById(id);
+const buttons=Array.from(document.querySelectorAll("[data-kind]"));
+let kind='x', points=[], bits=[], cells=[];
+const rank=Bridge.binaryRank();
+by('rank').textContent=rank;by('k').textContent=512-2*rank;
+for(let r=0;r<37;r++){
+ const cell=document.createElement("span");cell.className="cell";
+ cell.textContent=Bridge.labels(r);cells.push(cell);
+ by(r<16?'a':'b').append(cell);
+}
+function render(){
+ const active=points.filter((p,i)=>bits[i]);
+ const {counts,lit,covered}=Bridge.observe(active);
+ const m=active.length;
+ for(let i=0;i<4;i++){
+  const b=by('grid').children[i];b.setAttribute('aria-pressed',bits[i]);
+  b.querySelector('.mark').textContent=bits[i]?'已翻转':'未翻转';
+ }
+ by('step').textContent='已翻转 '+m+' / 4 处';
+ by('advance').textContent=m===4?'从头再来':m===3?'翻转最后一处':'再翻转一处';
+ by('count').textContent=lit.length;
+ by('status').textContent=lit.length?'个检查发出警报':m?'警报全部消失':'尚未翻转';
+ by('side').textContent=kind==='z'?'X CHECKS / Z ERRORS':'Z CHECKS / X ERRORS';
+ cells.forEach((cell,i)=>{
+  cell.className="cell"+(counts[i]?(counts[i]%2?" odd":" even"):"");
+  const label=Bridge.labels(i)+" 覆盖了 "+counts[i]+" 处翻转";
+  cell.title=label;cell.setAttribute("aria-label",label);
+ });
+ by('detail').textContent=!m?'从任意一个位置开始，观察哪些检查亮起。':
+ lit.length?'亮起的检查有 '+lit.map(Bridge.labels).join('、')+'。黄色表示奇数次，描边表示已被偶数次翻转抵消。':
+ '这四处翻转影响了 '+covered+' 个检查，每个都被触发了偶数次。它们全部互相抵消，留下一个检测不到的逻辑错误。';
+}
+function begin(k){
+ kind=k;
+ if(k==='sample'){
+  const picked=new Set();
+  while(picked.size<4)picked.add(Math.floor(Math.random()*512));
+  points=Array.from(picked).sort((a,b)=>a-b);
+ }else points=Bridge.fixed[k];
+ bits=[true,true,true,k==='sample'];
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+ by('grid').replaceChildren();
+ points.forEach((pos,i)=>{
+   const button=document.createElement('button');
+   const rows=Bridge.support(pos).map(Bridge.labels);
+   button.innerHTML='<span class="mark"></span><span class="pos">'+pos+'</span><span class="rows">'+rows.join(' ')+'</span>';
+   button.addEventListener('click',()=>{bits[i]=!bits[i];render()});
+   by('grid').append(button);
+ });
+ render();
+}
+buttons.forEach(b=>b.addEventListener('click',()=>begin(b.dataset.kind)));
+by('advance').addEventListener('click',()=>{if(bits.every(Boolean))bits.fill(false);else bits[bits.indexOf(false)]=true;render()});
+by('reset').addEventListener('click',()=>{bits.fill(false);render()});
+begin('x');
+</script>
+</body>
+</html>
